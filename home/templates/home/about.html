@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block start %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="text-center mb-5">
+                <h1 style="color: #bb86fc; font-size: 3rem; margin-bottom: 20px;">ℹ️ About Recipe Haven</h1>
+                <p style="color: #b3b3b3; font-size: 1.3rem;">Your Digital Culinary Companion</p>
+            </div>
+
+            <div class="card shadow-lg mb-4" style="border: 2px solid #bb86fc; background: linear-gradient(135deg, #1e1e1e 0%, #2a2a2a 100%);">
+                <div class="card-body p-5">
+                    <h3 style="color: #bb86fc; margin-bottom: 20px;">🍳 Our Story</h3>
+                    <p style="color: #e1e1e1; line-height: 1.8; font-size: 1.1rem;">
+                        Recipe Haven was born from a simple idea: everyone should have access to a beautiful, organized space to store and share their favorite recipes. Whether you're a seasoned chef or just starting your culinary journey, we provide the perfect platform to document your cooking adventures.
+                    </p>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-lg h-100" style="border: 2px solid #2d2d2d; background: linear-gradient(135deg, #16213e 0%, #1a1a2e 100%);">
+                        <div class="card-body p-4">
+                            <h4 style="color: #bb86fc; margin-bottom: 15px;">🎯 Our Mission</h4>
+                            <p style="color: #b3b3b3; line-height: 1.6;">
+                                To make recipe management simple, beautiful, and accessible. We believe cooking should be enjoyable, and finding your favorite recipes should be effortless.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-4">
+                    <div class="card shadow-lg h-100" style="border: 2px solid #2d2d2d; background: linear-gradient(135deg, #16213e 0%, #1a1a2e 100%);">
+                        <div class="card-body p-4">
+                            <h4 style="color: #bb86fc; margin-bottom: 15px;">🌟 What We Offer</h4>
+                            <ul style="color: #b3b3b3; line-height: 2;">
+                                <li>Easy recipe creation and management</li>
+                                <li>Beautiful dark-themed interface</li>
+                                <li>Secure personal recipe collection</li>
+                                <li>Image upload for your dishes</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-5 mb-4">
+                <h3 style="color: #bb86fc; margin-bottom: 20px;">Ready to start cooking?</h3>
+                {% if user.is_authenticated %}
+                <a href="/receipes/" class="btn btn-lg" style="background: linear-gradient(45deg, #bb86fc, #985eff); color: #000; font-weight: bold; padding: 15px 40px;">View My Recipes</a>
+                {% else %}
+                <a href="/register/" class="btn btn-lg" style="background: linear-gradient(45deg, #bb86fc, #985eff); color: #000; font-weight: bold; padding: 15px 40px;">Get Started</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

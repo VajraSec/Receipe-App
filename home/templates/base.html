@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+    <head>
+        <meta charset="UTF-8">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% if page %}{{page}} - Recipe App{% else %}Recipe App{% endif %}</title>
+        <style>
+            /* ========== CSS Variables ========== */
+            :root {
+                --dark-bg: #000000;
+                --dark-card: rgba(10, 12, 22, 0.60);
+                --dark-border: rgba(120, 100, 200, 0.15);
+                --accent-color: #bb86fc;
+                --accent-hover: #985eff;
+                --accent-glow: rgba(187, 134, 252, 0.35);
+                --glass-bg: rgba(18, 22, 40, 0.60);
+                --glass-border: rgba(187, 134, 252, 0.18);
+                --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+                --text-primary: #e8e6f0;
+                --text-secondary: #9a95b0;
+                --radius-lg: 18px;
+                --radius-md: 12px;
+            }
+
+            /* ========== Global Reset & Core ========== */
+            *, *::before, *::after { box-sizing: border-box; }
+
+            body {
+                background-color: var(--dark-bg);
+                color: var(--text-primary);
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+                overflow-x: hidden;
+                position: relative;
+            }
+
+            /* ========== Starfield Background ========== */
+            #starfield-canvas {
+                position: fixed;
+                top: 0; left: 0;
+                width: 100%; height: 100%;
+                z-index: 0;
+                pointer-events: none;
+            }
+
+            /* Ensure all content sits above the starfield */
+            nav, .main-content, footer {
+                position: relative;
+                z-index: 2;
+            }
+
+            /* ========== Glassmorphism Navbar ========== */
+            .navbar {
+                background: var(--glass-bg) !important;
+                backdrop-filter: blur(20px) saturate(1.4);
+                -webkit-backdrop-filter: blur(20px) saturate(1.4);
+                border-bottom: 1px solid var(--glass-border);
+                box-shadow: 0 4px 30px rgba(0, 0, 0, 0.35);
+                padding: 0.75rem 1.5rem;
+                transition: background 0.3s ease;
+            }
+
+            .navbar-brand {
+                font-weight: 800;
+                font-size: 1.7rem;
+                letter-spacing: -0.5px;
+                color: var(--accent-color) !important;
+                text-shadow: 0 0 18px var(--accent-glow);
+                transition: text-shadow 0.3s ease;
+            }
+
+            .navbar-brand:hover {
+                text-shadow: 0 0 28px var(--accent-glow), 0 0 60px rgba(187, 134, 252, 0.15);
+            }
+
+            .nav-link {
+                color: var(--text-primary) !important;
+                transition: all 0.3s cubic-bezier(.4,0,.2,1);
+                margin: 0 4px;
+                padding: 0.5rem 1rem !important;
+                border-radius: 10px;
+                font-weight: 500;
+                font-size: 0.95rem;
+            }
+
+            .nav-link:hover {
+                color: #fff !important;
+                background: rgba(187, 134, 252, 0.12);
+                text-shadow: 0 0 8px var(--accent-glow);
+            }
+
+            .nav-link.active {
+                background: linear-gradient(135deg, var(--accent-color), var(--accent-hover)) !important;
+                color: #0a0a14 !important;
+                font-weight: 700;
+                box-shadow: 0 2px 12px var(--accent-glow);
+            }
+
+            /* ========== Buttons ========== */
+            .btn-custom {
+                background: linear-gradient(135deg, var(--accent-color), var(--accent-hover));
+                color: #0a0a14;
+                border: none;
+                font-weight: 700;
+                border-radius: 10px;
+                transition: all 0.3s cubic-bezier(.4,0,.2,1);
+                letter-spacing: 0.2px;
+            }
+
+            .btn-custom:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 20px var(--accent-glow);
+                color: #0a0a14;
+            }
+
+            .btn-outline-custom {
+                border: 1.5px solid var(--accent-color);
+                color: var(--accent-color);
+                background: rgba(187, 134, 252, 0.06);
+                font-weight: 600;
+                border-radius: 10px;
+                transition: all 0.3s cubic-bezier(.4,0,.2,1);
+                backdrop-filter: blur(6px);
+            }
+
+            .btn-outline-custom:hover {
+                background: linear-gradient(135deg, var(--accent-color), var(--accent-hover));
+                color: #0a0a14;
+                border-color: transparent;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 16px var(--accent-glow);
+            }
+
+            /* ========== Main Content ========== */
+            .main-content {
+                flex: 1;
+                padding: 2rem 1.5rem;
+                max-width: 1320px;
+                margin: 0 auto;
+                width: 100%;
+            }
+
+            /* ========== Glassmorphism Cards ========== */
+            .card {
+                background: var(--glass-bg);
+                backdrop-filter: blur(18px) saturate(1.3);
+                -webkit-backdrop-filter: blur(18px) saturate(1.3);
+                border: 1px solid var(--glass-border);
+                border-radius: var(--radius-lg);
+                box-shadow: var(--glass-shadow);
+                transition: transform 0.3s ease, box-shadow 0.3s ease;
+            }
+
+            .card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 20px rgba(187, 134, 252, 0.06);
+            }
+
+            /* ========== Form Controls ========== */
+            .form-control, .form-select {
+                background: rgba(15, 18, 35, 0.65);
+                backdrop-filter: blur(8px);
+                border: 1px solid rgba(120, 100, 200, 0.2);
+                color: var(--text-primary);
+                border-radius: var(--radius-md);
+                padding: 0.65rem 1rem;
+                transition: all 0.3s ease;
+            }
+
+            .form-control:focus, .form-select:focus {
+                background: rgba(20, 24, 45, 0.8);
+                border-color: var(--accent-color);
+                box-shadow: 0 0 0 3px rgba(187, 134, 252, 0.15), 0 0 20px rgba(187, 134, 252, 0.08);
+                color: #fff;
+            }
+
+            .form-control::placeholder {
+                color: var(--text-secondary);
+                opacity: 0.7;
+            }
+
+            .form-label {
+                color: var(--text-secondary);
+                font-weight: 500;
+                font-size: 0.9rem;
+                margin-bottom: 0.4rem;
+            }
+
+            .form-text {
+                color: var(--text-secondary);
+                opacity: 0.75;
+            }
+
+            /* ========== Tables ========== */
+            table {
+                background: var(--glass-bg);
+                backdrop-filter: blur(14px);
+                border-radius: var(--radius-md);
+                overflow: hidden;
+            }
+
+            table, th, td {
+                border-color: rgba(120, 100, 200, 0.12) !important;
+                color: var(--text-primary);
+            }
+
+            th {
+                background: linear-gradient(135deg, rgba(187,134,252,0.2), rgba(152,94,255,0.15)) !important;
+                color: var(--accent-color) !important;
+                font-weight: 700;
+                letter-spacing: 0.3px;
+                border-bottom: 1px solid var(--glass-border) !important;
+            }
+
+            .table-dark {
+                --bs-table-bg: transparent;
+                --bs-table-border-color: rgba(120, 100, 200, 0.12);
+            }
+
+            .table-hover > tbody > tr:hover > * {
+                background: rgba(187, 134, 252, 0.06) !important;
+                --bs-table-hover-bg: transparent;
+            }
+
+            /* ========== Typography ========== */
+            h1, h2, h3, h4, h5, h6 {
+                color: var(--accent-color);
+                font-weight: 700;
+            }
+
+            /* ========== Alerts ========== */
+            .alert {
+                border-radius: var(--radius-md);
+                backdrop-filter: blur(10px);
+                border: 1px solid rgba(120, 100, 200, 0.15);
+            }
+
+            .welcome-text {
+                color: var(--accent-color);
+                font-weight: 600;
+                text-shadow: 0 0 10px rgba(187, 134, 252, 0.2);
+            }
+
+            /* ========== Glassmorphism Footer ========== */
+            footer {
+                margin-top: auto;
+                padding: 2.5rem 0 2rem;
+                background: var(--glass-bg);
+                backdrop-filter: blur(20px) saturate(1.4);
+                -webkit-backdrop-filter: blur(20px) saturate(1.4);
+                border-top: 1px solid var(--glass-border);
+                color: var(--text-secondary);
+            }
+
+            footer a {
+                color: var(--text-secondary);
+                text-decoration: none;
+                transition: all 0.3s ease;
+                padding: 0.3rem 0.6rem;
+                border-radius: 6px;
+            }
+
+            footer a:hover {
+                color: var(--accent-color);
+                text-shadow: 0 0 12px var(--accent-glow);
+                background: rgba(187, 134, 252, 0.06);
+            }
+
+            footer hr {
+                border-color: var(--glass-border);
+                opacity: 0.5;
+            }
+
+            /* ========== Scrollbar ========== */
+            ::-webkit-scrollbar { width: 8px; }
+            ::-webkit-scrollbar-track { background: var(--dark-bg); }
+            ::-webkit-scrollbar-thumb {
+                background: rgba(187, 134, 252, 0.25);
+                border-radius: 4px;
+            }
+            ::-webkit-scrollbar-thumb:hover {
+                background: rgba(187, 134, 252, 0.45);
+            }
+
+            /* ========== Cursor Trail Canvas ========== */
+            #trail-canvas {
+                position: fixed;
+                top: 0; left: 0;
+                width: 100%; height: 100%;
+                z-index: 9999;
+                pointer-events: none;
+            }
+
+            @media (hover: none) and (pointer: coarse) {
+                #trail-canvas { display: none !important; }
+            }
+
+            /* ========== Selection Color ========== */
+            ::selection {
+                background: rgba(187, 134, 252, 0.3);
+                color: #fff;
+            }
+
+            /* ========== Responsive ========== */
+            @media (max-width: 768px) {
+                .main-content { padding: 1.25rem 1rem; }
+                .navbar { padding: 0.6rem 1rem; }
+                .navbar-brand { font-size: 1.4rem; }
+            }
+        </style>
+    </head>
+    <body>
+        <!-- Starfield Canvas -->
+        <canvas id="starfield-canvas"></canvas>
+
+        <!-- Cursor Trail Canvas -->
+        <canvas id="trail-canvas"></canvas>
+
+        <!-- Navigation Bar -->
+        <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="/">🍳 Recipe App</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link {% if page == 'index' %}active{% endif %}" href="/">🏠 Index</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if page == 'about' %}active{% endif %}" href="/about/">ℹ️ About</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if page == 'contact' %}active{% endif %}" href="/contact/">📧 Contact</a>
+                        </li>
+                        {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="/receipes/">📖 Recipes</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                    <ul class="navbar-nav ms-auto align-items-center">
+                        {% if user.is_authenticated %}
+                        <li class="nav-item">
+                            <span class="nav-link welcome-text">👋 Welcome, {{ user.username }}</span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-outline-custom btn-sm ms-2" href="/logout/">Logout</a>
+                        </li>
+                        {% else %}
+                        <li class="nav-item">
+                            <a class="btn btn-outline-custom btn-sm me-2" href="/login/">Login</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="btn btn-custom btn-sm" href="/register/">Register</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <div class="main-content container-fluid">
+            {% block start %}
+
+            {% endblock %}
+        </div>
+
+        <!-- Footer -->
+        <footer class="text-center">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <h5 style="color: var(--accent-color); font-weight: 800; letter-spacing: -0.3px;">Recipe App</h5>
+                        <p style="color: var(--text-secondary); font-size: 0.9rem;">Your digital cookbook companion</p>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <a href="/" class="me-3">🏠 Index</a>
+                        <a href="/about/" class="me-3">ℹ️ About</a>
+                        <a href="/contact/" class="me-3">📧 Contact</a>
+                        {% if user.is_authenticated %}
+                        <a href="/receipes/">📖 Recipes</a>
+                        {% endif %}
+                    </div>
+                </div>
+                <hr>
+                <p class="mb-0" style="font-size: 0.85rem;">&copy; 2026 Recipe App. All rights reserved.</p>
+                <p style="color: var(--text-secondary); margin-top: 0.5rem; font-size: 0.85rem;">Designed with 💜 for dark mode lovers</p>
+            </div>
+        </footer>
+
+        <!-- Bootstrap JS Bundle -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+        <!-- Twinkling Starfield -->
+        <script>
+        (function() {
+            const canvas = document.getElementById('starfield-canvas');
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+            const STAR_COUNT = 220;
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+
+            function createStars() {
+                stars = [];
+                for (let i = 0; i < STAR_COUNT; i++) {
+                    stars.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        r: Math.random() * 1.4 + 0.3,
+                        alpha: Math.random(),
+                        dAlpha: (Math.random() * 0.008 + 0.002) * (Math.random() < 0.5 ? 1 : -1),
+                        color: Math.random() > 0.85
+                            ? `rgba(187,134,252,`   /* accent tint */
+                            : Math.random() > 0.6
+                                ? `rgba(140,160,255,`  /* blue tint */
+                                : `rgba(220,220,240,`  /* white */
+                    });
+                }
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                for (const s of stars) {
+                    s.alpha += s.dAlpha;
+                    if (s.alpha <= 0.1 || s.alpha >= 1) s.dAlpha *= -1;
+                    s.alpha = Math.max(0.1, Math.min(1, s.alpha));
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = s.color + s.alpha + ')';
+                    ctx.fill();
+                }
+                requestAnimationFrame(draw);
+            }
+
+            window.addEventListener('resize', () => { resize(); createStars(); });
+            resize();
+            createStars();
+            draw();
+        })();
+        </script>
+
+        <!-- Cursor Trail Animation (Canvas Comet) -->
+        <script>
+        (function() {
+            if (window.matchMedia('(hover: none)').matches) return;
+
+            const c = document.getElementById('trail-canvas');
+            const ctx = c.getContext('2d');
+
+            function resize() { c.width = window.innerWidth; c.height = window.innerHeight; }
+            window.addEventListener('resize', resize);
+            resize();
+
+            let mx = -200, my = -200, onScreen = false;
+
+            /* ---- Trail ribbon points ---- */
+            const TRAIL_LEN = 50;
+            const trail = [];
+            for (let i = 0; i < TRAIL_LEN; i++) trail.push({ x: -200, y: -200 });
+
+            /* ---- Sparkle particles ---- */
+            const SPARK_COUNT = 80;
+            const sparks = [];
+            for (let i = 0; i < SPARK_COUNT; i++) {
+                sparks.push({ alive: false, x:0, y:0, vx:0, vy:0, life:0, maxLife:0, size:0, hue:0 });
+            }
+
+            function spawnSpark(x, y, burst) {
+                for (const s of sparks) {
+                    if (s.alive) continue;
+                    const a = Math.random() * Math.PI * 2;
+                    const spd = burst ? (Math.random() * 3 + 1.5) : (Math.random() * 1.5 + 0.3);
+                    s.x = x + (Math.random() - 0.5) * 4;
+                    s.y = y + (Math.random() - 0.5) * 4;
+                    s.vx = Math.cos(a) * spd;
+                    s.vy = Math.sin(a) * spd;
+                    s.size = Math.random() * 3 + 1;
+                    s.maxLife = burst ? (Math.random() * 30 + 20) : (Math.random() * 25 + 15);
+                    s.life = s.maxLife;
+                    s.hue = Math.random() > 0.5 ? 270 : (Math.random() > 0.5 ? 220 : 0);
+                    s.alive = true;
+                    return;
+                }
+            }
+
+            let lastSpawn = 0;
+            let prevMx = -200, prevMy = -200;
+            let speed = 0;
+
+            document.addEventListener('mousemove', e => {
+                mx = e.clientX; my = e.clientY;
+                onScreen = true;
+                const dx = mx - prevMx, dy = my - prevMy;
+                speed = Math.sqrt(dx * dx + dy * dy);
+                prevMx = mx; prevMy = my;
+
+                const now = performance.now();
+                if (now - lastSpawn > 12) {
+                    const count = Math.min(Math.floor(speed / 5) + 1, 5);
+                    for (let i = 0; i < count; i++) spawnSpark(mx, my, false);
+                    lastSpawn = now;
+                }
+            });
+
+            document.addEventListener('mouseleave', () => { onScreen = false; });
+            document.addEventListener('click', () => {
+                for (let i = 0; i < 12; i++) spawnSpark(mx, my, true);
+            });
+
+            /* ---- Draw loop ---- */
+            function draw() {
+                ctx.clearRect(0, 0, c.width, c.height);
+
+                /* Update trail points (each follows the one before it) */
+                trail[0].x += (mx - trail[0].x) * 0.35;
+                trail[0].y += (my - trail[0].y) * 0.35;
+                for (let i = 1; i < TRAIL_LEN; i++) {
+                    trail[i].x += (trail[i - 1].x - trail[i].x) * 0.38;
+                    trail[i].y += (trail[i - 1].y - trail[i].y) * 0.38;
+                }
+
+                if (onScreen) {
+                    /* Draw glowing ribbon trail */
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    for (let layer = 0; layer < 3; layer++) {
+                        ctx.beginPath();
+                        ctx.moveTo(trail[0].x, trail[0].y);
+                        for (let i = 1; i < TRAIL_LEN - 1; i++) {
+                            const xc = (trail[i].x + trail[i + 1].x) / 2;
+                            const yc = (trail[i].y + trail[i + 1].y) / 2;
+                            ctx.quadraticCurveTo(trail[i].x, trail[i].y, xc, yc);
+                        }
+                        const widths  = [12, 6, 2];
+                        const alphas  = [0.06, 0.15, 0.45];
+                        const blurs   = [18, 8, 0];
+                        ctx.strokeStyle = 'rgba(187,134,252,' + alphas[layer] + ')';
+                        ctx.lineWidth = widths[layer];
+                        ctx.shadowColor = 'rgba(187,134,252,0.5)';
+                        ctx.shadowBlur = blurs[layer];
+                        ctx.stroke();
+                    }
+                    ctx.shadowBlur = 0;
+
+                    /* Glowing head */
+                    const grd = ctx.createRadialGradient(trail[0].x, trail[0].y, 0, trail[0].x, trail[0].y, 22);
+                    grd.addColorStop(0, 'rgba(255,255,255,0.95)');
+                    grd.addColorStop(0.15, 'rgba(200,170,255,0.7)');
+                    grd.addColorStop(0.5, 'rgba(187,134,252,0.25)');
+                    grd.addColorStop(1, 'rgba(187,134,252,0)');
+                    ctx.fillStyle = grd;
+                    ctx.beginPath();
+                    ctx.arc(trail[0].x, trail[0].y, 22, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    /* Bright core */
+                    ctx.fillStyle = 'rgba(255,255,255,0.9)';
+                    ctx.beginPath();
+                    ctx.arc(trail[0].x, trail[0].y, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                /* Update & draw sparkle particles */
+                for (const s of sparks) {
+                    if (!s.alive) continue;
+                    s.life--;
+                    if (s.life <= 0) { s.alive = false; continue; }
+                    s.x += s.vx;
+                    s.y += s.vy;
+                    s.vy += 0.04;
+                    s.vx *= 0.97;
+                    s.vy *= 0.97;
+                    const p = s.life / s.maxLife;
+                    const a = p * 0.9;
+                    const r = s.size * p;
+                    const hue = s.hue === 0 ? '255,255,255' : (s.hue === 270 ? '187,134,252' : '140,160,255');
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(' + hue + ',' + a + ')';
+                    ctx.shadowColor = 'rgba(' + hue + ',0.6)';
+                    ctx.shadowBlur = r * 4;
+                    ctx.fill();
+                }
+                ctx.shadowBlur = 0;
+
+                requestAnimationFrame(draw);
+            }
+            draw();
+        })();
+        </script>
+    </body>
+</html>

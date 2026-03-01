@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block start %}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card shadow-lg" style="border: 2px solid #bb86fc;">
+                <div class="card-body p-4">
+                    <h2 class="text-center mb-4" style="color: #bb86fc;">✏️ Update Recipe</h2>
+                    <hr style="border-color: #2d2d2d;">
+
+                    {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="receipe_name" class="form-label">Recipe Name</label>
+                            <input type="text" class="form-control" name="receipe_name" id="receipe_name" value="{{ receipe.receipe_name }}" required autofocus>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="receipe_description" class="form-label">Recipe Description</label>
+                            <textarea class="form-control" name="receipe_description" id="receipe_description" rows="4" required>{{ receipe.receipe_description }}</textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="receipe_image" class="form-label">Recipe Image</label>
+                            {% if receipe.receipe_image %}
+                            <div class="mb-2">
+                                <img src="/media/{{ receipe.receipe_image }}" alt="{{ receipe.receipe_name }}" style="max-width: 200px; border-radius: 8px; border: 2px solid #2d2d2d;">
+                                <p class="text-muted mt-2">Current image (leave empty to keep)</p>
+                            </div>
+                            {% endif %}
+                            <input type="file" class="form-control" name="receipe_image" id="receipe_image" accept="image/*">
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn" style="background: linear-gradient(45deg, #bb86fc, #985eff); color: #000; font-weight: bold;">Update Recipe</button>
+                            <a href="/receipes/" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
