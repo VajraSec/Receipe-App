@@ -31,6 +31,22 @@
                             <textarea class="form-control" name="receipe_description" id="receipe_description" rows="4" required>{{ receipe.receipe_description }}</textarea>
                         </div>
 
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="category" class="form-label">Category</label>
+                                <select class="form-select" name="category" id="category" required>
+                                    <option value="">Select category</option>
+                                    {% for code, label in receipe.CATEGORY_CHOICES %}
+                                    <option value="{{ code }}" {% if receipe.category == code %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="cooking_time_minutes" class="form-label">Cooking Time (min)</label>
+                                <input type="number" class="form-control" min="1" name="cooking_time_minutes" id="cooking_time_minutes" value="{{ receipe.cooking_time_minutes }}" required>
+                            </div>
+                        </div>
+
                         <div class="mb-3">
                             <label for="receipe_image" class="form-label">Recipe Image</label>
                             {% if receipe.receipe_image %}
@@ -41,9 +57,15 @@
                             {% endif %}
                             <input type="file" class="form-control" name="receipe_image" id="receipe_image" accept="image/*">
                         </div>
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" name="is_public" id="is_public" {% if receipe.is_public %}checked{% endif %}>
+                            <label class="form-check-label" for="is_public">Show in Explore page (Public)</label>
+                        </div>
                         
                         <div class="d-grid gap-2">
                             <button type="submit" class="btn" style="background: linear-gradient(45deg, #bb86fc, #985eff); color: #000; font-weight: bold;">Update Recipe</button>
+                            <a href="/receipe/{{ receipe.id }}/" class="btn btn-outline-custom">View Recipe</a>
                             <a href="/receipes/" class="btn btn-outline-secondary">Cancel</a>
                         </div>
                     </form>

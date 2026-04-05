@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block start %}
+
+<style>
+    .recipe-tile {
+        border: 1px solid rgba(187, 134, 252, 0.2);
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    .recipe-cover {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        background: rgba(255, 255, 255, 0.03);
+    }
+</style>
+
+<div class="container mt-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <h1 class="mb-0" style="color: #bb86fc;">Explore Public Recipes</h1>
+        <a href="/receipes/" class="btn btn-outline-custom">Back to My Recipes</a>
+    </div>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-2">
+                <div class="col-md-5">
+                    <input type="text" name="search" value="{{ search_query }}" class="form-control" placeholder="Search recipe name or description">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="category">
+                        <option value="">All categories</option>
+                        {% for code, label in category_choices %}
+                        <option value="{{ code }}" {% if category_query == code %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" name="sort">
+                        <option value="recent" {% if sort_query == 'recent' %}selected{% endif %}>Recent</option>
+                        <option value="popular" {% if sort_query == 'popular' %}selected{% endif %}>Most Viewed</option>
+                        <option value="quickest" {% if sort_query == 'quickest' %}selected{% endif %}>Quickest</option>
+                        <option value="favorites" {% if sort_query == 'favorites' %}selected{% endif %}>Most Favorited</option>
+                        <option value="toprated" {% if sort_query == 'toprated' %}selected{% endif %}>Top Rated</option>
+                    </select>
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-custom">Search</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {% if receipes %}
+    <div class="row g-4">
+        {% for receipe in receipes %}
+        <div class="col-md-6 col-xl-4">
+            <div class="card recipe-tile h-100">
+                {% if receipe.receipe_image %}
+                <img src="/media/{{ receipe.receipe_image }}" class="recipe-cover" alt="{{ receipe.receipe_name }}">
+                {% else %}
+                <div class="recipe-cover d-flex align-items-center justify-content-center text-secondary">No image</div>
+                {% endif %}
+
+                <div class="card-body d-flex flex-column">
+                    <h5 class="mb-1">{{ receipe.receipe_name }}</h5>
+                    <div class="small text-secondary mb-2">By {{ receipe.user.username|default:"Unknown" }}</div>
+                    <p class="small flex-grow-1">{{ receipe.receipe_description|truncatewords:18 }}</p>
+
+                    <div class="mb-3">
+                        <span class="badge bg-secondary">{{ receipe.get_category_display }}</span>
+                        <span class="badge bg-info text-dark">{{ receipe.cooking_time_minutes }} min</span>
+                        <span class="badge bg-dark">Views {{ receipe.receipe_view_count }}</span>
+                        <span class="badge bg-dark">Fav {{ receipe.favorites_total }}</span>
+                        <span class="badge bg-dark">Rating {{ receipe.avg_rating|floatformat:1 }}/5</span>
+                        <span class="badge bg-dark">Reviews {{ receipe.reviews_total }}</span>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <a href="/receipe/{{ receipe.id }}/" class="btn btn-outline-custom btn-sm">Open Recipe</a>
+                        <form method="post" action="/favorite/{{ receipe.id }}/">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            {% if receipe.id in favorite_ids %}
+                            <button type="submit" class="btn btn-warning btn-sm w-100">Unfavorite</button>
+                            {% else %}
+                            <button type="submit" class="btn btn-custom btn-sm w-100">Favorite</button>
+                            {% endif %}
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if page_obj.paginator.num_pages > 1 %}
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}&search={{ search_query }}&category={{ category_query }}&sort={{ sort_query }}">Previous</a>
+            </li>
+            {% endif %}
+
+            <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}&search={{ search_query }}&category={{ category_query }}&sort={{ sort_query }}">Next</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+
+    {% else %}
+    <div class="card">
+        <div class="card-body text-center py-5 text-secondary">
+            No public recipes match your search yet.
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

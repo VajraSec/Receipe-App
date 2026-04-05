@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block start %}
+
+<div class="container mt-4">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card h-100">
+                {% if receipe.receipe_image %}
+                <img src="/media/{{ receipe.receipe_image }}" class="w-100" alt="{{ receipe.receipe_name }}" style="max-height: 420px; object-fit: cover; border-top-left-radius: 18px; border-top-right-radius: 18px;">
+                {% endif %}
+                <div class="card-body p-4">
+                    <h2>{{ receipe.receipe_name }}</h2>
+                    <div class="small text-secondary mb-2">By {{ receipe.user.username|default:"Unknown" }}</div>
+                    <div class="mb-3">
+                        <span class="badge bg-secondary">{{ receipe.get_category_display }}</span>
+                        <span class="badge bg-info text-dark">{{ receipe.cooking_time_minutes }} min</span>
+                        {% if receipe.is_public %}
+                        <span class="badge bg-success">Public</span>
+                        {% else %}
+                        <span class="badge bg-warning text-dark">Private</span>
+                        {% endif %}
+                        <span class="badge bg-dark">Views {{ receipe.receipe_view_count }}</span>
+                        <span class="badge bg-dark">Favorites {{ receipe.favorite_count }}</span>
+                        <span class="badge bg-dark">Rating {{ average_rating|floatformat:1 }}/5</span>
+                        <span class="badge bg-dark">Reviews {{ review_count }}</span>
+                    </div>
+                    <p class="mb-0" style="white-space: pre-line;">{{ receipe.receipe_description }}</p>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-body p-4">
+                    <h4 class="mb-3" style="color: #bb86fc;">Ratings & Reviews</h4>
+
+                    <form method="post" action="/review/{{ receipe.id }}/" class="mb-4">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <div class="row g-2">
+                            <div class="col-md-3">
+                                <label class="form-label" for="rating">Your Rating</label>
+                                <select name="rating" id="rating" class="form-select" required>
+                                    <option value="">Select</option>
+                                    <option value="5" {% if user_review and user_review.rating == 5 %}selected{% endif %}>5 - Excellent</option>
+                                    <option value="4" {% if user_review and user_review.rating == 4 %}selected{% endif %}>4 - Very Good</option>
+                                    <option value="3" {% if user_review and user_review.rating == 3 %}selected{% endif %}>3 - Good</option>
+                                    <option value="2" {% if user_review and user_review.rating == 2 %}selected{% endif %}>2 - Fair</option>
+                                    <option value="1" {% if user_review and user_review.rating == 1 %}selected{% endif %}>1 - Poor</option>
+                                </select>
+                            </div>
+                            <div class="col-md-9">
+                                <label class="form-label" for="comment">Comment (optional)</label>
+                                <textarea name="comment" id="comment" rows="2" class="form-control" placeholder="Write your review...">{% if user_review %}{{ user_review.comment }}{% endif %}</textarea>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-custom mt-3">{% if user_review %}Update My Review{% else %}Submit Review{% endif %}</button>
+                    </form>
+
+                    {% if reviews %}
+                    <div class="d-grid gap-3">
+                        {% for review in reviews %}
+                        <div class="p-3" style="border: 1px solid rgba(187, 134, 252, 0.2); border-radius: 12px;">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong>{{ review.user.username }}</strong>
+                                <span class="badge bg-dark">{{ review.rating }}/5</span>
+                            </div>
+                            {% if review.comment %}
+                            <div class="small mb-1" style="white-space: pre-line;">{{ review.comment }}</div>
+                            {% else %}
+                            <div class="small text-secondary mb-1">No comment provided.</div>
+                            {% endif %}
+                            <div class="small text-secondary">Updated {{ review.updated_at|date:"M d, Y H:i" }}</div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-secondary">No reviews yet. Be the first to rate this recipe.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card">
+                <div class="card-body p-4">
+                    <h4 class="mb-3" style="color: #bb86fc;">Actions</h4>
+
+                    <form method="post" action="/favorite/{{ receipe.id }}/" class="mb-2">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        {% if is_favorite %}
+                        <button type="submit" class="btn btn-warning w-100">Remove Favorite</button>
+                        {% else %}
+                        <button type="submit" class="btn btn-custom w-100">Add to Favorites</button>
+                        {% endif %}
+                    </form>
+
+                    {% if receipe.user == user %}
+                    <a href="/update-receipe/{{ receipe.id }}/" class="btn btn-outline-custom w-100 mb-2">Edit Recipe</a>
+                    <a href="/delete-receipe/{{ receipe.id }}/" class="btn btn-outline-danger w-100 mb-2" onclick="return confirm('Delete this recipe?')">Delete Recipe</a>
+                    {% endif %}
+
+                    <a href="/explore/" class="btn btn-outline-secondary w-100 mb-2">Back to Explore</a>
+                    <a href="/receipes/" class="btn btn-outline-secondary w-100">Back to My Recipes</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
